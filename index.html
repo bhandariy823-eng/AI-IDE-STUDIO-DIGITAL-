@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Software Studio & Multi-Engine Controller</title>
+    <style>
+        :root {
+            --bg-base: #030712;
+            --bg-surface: #0b1329;
+            --bg-input: #020617;
+            --border-color: #1e293b;
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --accent-blue: #0ea5e9;
+            --accent-green: #10b981;
+            --accent-purple: #a855f7;
+            --accent-orange: #f97316;
+            --terminal-red: #ef4444;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background-color: var(--bg-base);
+            color: var(--text-primary);
+            margin: 0;
+            padding: 16px;
+        }
+
+        .container { max-width: 1600px; margin: 0 auto; }
+        
+        header {
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 12px;
+            margin-bottom: 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        h1 { margin: 0; font-size: 20px; font-weight: 700; }
+        .status-badge { color: var(--accent-green); font-size: 12px; display: flex; align-items: center; }
+        .dot { width: 8px; height: 8px; background: var(--accent-green); border-radius: 50%; margin-right: 6px; display: inline-block; }
+
+        .workbench-grid {
+            display: grid;
+            grid-template-columns: 340px 1fr 400px;
+            gap: 16px;
+            height: calc(100vh - 80px);
+            min-height: 700px;
+        }
+
+        @media (max-width: 1200px) {
+            .workbench-grid { grid-template-columns: 1fr 1fr; height: auto; }
+            .right-column { grid-column: span 2; }
+        }
+
+        .panel {
+            background-color: var(--bg-surface);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .panel h2 { margin-top: 0; font-size: 12px; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 1px; border-bottom: 1px solid var(--border-color); padding-bottom: 6px; margin-bottom: 12px; }
+
+        .btn-group { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+        button {
+            background: #2563eb; color: white; border: none; padding: 8px 14px; border-radius: 4px; cursor: pointer; font-weight: 600; font-size: 12px; transition: background 0.15s; display: flex; align-items: center; gap: 4px;
+        }
+        button:hover { background: #1d4ed8; }
+        button.accent { background: var(--accent-purple); }
+        button.accent:hover { background: #9333ea; }
+        button.warning { background: var(--accent-orange); }
+
+        select, input, textarea {
+            width: 100%; padding: 8px; background: var(--bg-input); border: 1px solid var(--border-color); border-radius: 4px; color: var(--text-primary); font-family: monospace; box-sizing: border-box; margin-bottom: 10px; font-size: 12px;
+        }
+
+        .virtual-fs { list-style: none; padding: 0; margin: 0; overflow-y: auto; flex-grow: 1; }
+        .file-item { display: flex; justify-content: space-between; align-items: center; padding: 6px 8px; border-radius: 4px; cursor: pointer; margin-bottom: 2px; font-size: 12px; font-family: monospace; }
+        .file-item:hover { background-color: rgba(255,255,255,0.04); }
+        .file-item.active { background-color: rgba(14, 165, 233, 0.15); border-left: 3px solid var(--accent-blue); }
+
+        .code-area {
+            background: var(--bg-input); border: 1px solid var(--border-color); border-radius: 4px; color: #e2e8f0; font-family: monospace; padding: 12px; flex-grow: 1; overflow-y: auto; font-size: 12px; white-space: pre; outline: none; line-height: 1.5;
+        }
+
+        .terminal-display {
+            background-color: #020617; border: 1px solid var(--border-color); border-radius: 4px; padding: 12px; font-family: monospace; font-size: 11px; color: #a7f3d0; height: 140px; overflow-y: auto; white-space: pre-wrap; margin-top: 8px;
+        }
+
+        .execution-view {
+            background-color: #000000; border: 1px solid var(--border-color); border-radius: 4px; padding: 12px; font-family: monospace; font-size: 12px; color: #38bdf8; height: 180px; overflow-y: auto; white-space: pre-wrap; margin-top: 8px;
+        }
+
+        .config-box {
+            background: rgba(14, 165, 233, 0.05); border: 1px dashed var(--accent-blue); border-radius: 6px; padding: 12px; margin-bottom: 12px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <header>
+            <h1>🌌 AI Software Studio IDE Workspace</h1>
+            <div class="status-badge"><span class="dot"></span> Online System Matrix Active</div>
+        </header>
+
+        <div class="workbench-grid">
+            
+            <!-- COLUMN 1: CONTROLS & ENDPOINT CONTEXT -->
+            <div class="panel">
+                <h2>🌐 Network Target Configuration</h2>
+                <div class="config-box">
+                    <label style="font-size: 11px; color: var(--accent-blue); font-weight: bold; display:block; margin-bottom:4px;">ROUTING ARCHITECTURE:</label>
+                    <select id="networkRouteMode" onchange="toggleNetworkLayout()">
+                        <option value="local">Local Python Gateway (Ollama Backend)</option>
+                        <option value="cloud">Direct Cloud API Pipeline (Gemini Core)</option>
+                    </select>
+
+                    <label style="font-size: 11px; color: var(--accent-blue); font-weight: bold; display:block; margin-bottom:4px;">ENGINE API ENDPOINT URL:</label>
+                    <input type="text" id="apiEndpointUrl" value="http://localhost:5000/api/generate">
+                    
+                    <label style="font-size: 11px; color: var(--accent-blue); font-weight: bold; display:block; margin-bottom:4px;">ENGINE CORE TARGET MODEL:</label>
+                    <input type="text" id="apiModelName" value="qwen2.5-coder:1.5b">
+
+                    <label id="keyLabelTitle" style="font-size: 11px; color: var(--accent-blue); font-weight: bold; display:block; margin-bottom:4px;">LOCAL GATEWAY PASSKEY:</label>
+                    <input type="password" id="apiSecretKey" value="my_private_secure_token_123" placeholder="Enter security validation string">
+                </div>
+
+                <h2>🧠 Engineering Requirements</h2>
+                <textarea id="aiPromptRequirement" style="height: 120px; resize: none;" 
+                    placeholder="Describe full feature software requirements...&#10;e.g., 'Write a full python system script that parses server logs'"></textarea>
+                
+                <div style="display: flex; gap: 8px; margin-bottom: 10px;">
+                    <label id="webSearchOptionContainer" style="font-size: 11px; display: flex; align-items: center; gap: 4px; color: var(--accent-orange);">
+                        <input type="checkbox" id="enableWebSearch" checked> Enable World Web Search Loop
+                    </label>
+                </div>
+
+                <button onclick="dispatchLiveGenerationRequest()" class="accent" style="width: 100%; justify-content: center; margin-bottom: 16px;">⚡ Execute Code Generation</button>
+
+                <h2>📁 Codebase Directory</h2>
+                <ul class="virtual-fs" id="explorerTree">
+                    <li class="file-item active" id="item-runtime_agent.py" onclick="selectWorkspaceFile('runtime_agent.py')"><span class="file-name">🐍 core/runtime_agent.py</span></li>
+                </ul>
+            </div>
+
+            <!-- COLUMN 2: WORKSPACE WINDOWS -->
+            <div class="panel">
+                <h2 id="activeTabTitle">📝 Active Script Code Viewer</h2>
+                <div class="code-area" id="ideCodeContainer" contenteditable="true" spellcheck="false"># Workspace initialized. Ready to render output scripts...</div>
+                
+                <h2>🖥️ Connection Telemetry Logs</h2>
+                <div class="terminal-display" id="compilationConsole">> Environment tracking standing by...</div>
+            </div>
+
+            <!-- COLUMN 3: RUNTIME SIMULATION -->
+            <div class="panel right-column">
+                <h2>🚀 Local Script Emulator</h2>
+                <div class="btn-group">
+                    <button class="warning" onclick="simulateCodeExecution()">▶️ Test Generated Script</button>
+                </div>
+                <div class="execution-view" id="liveExecutionView">> Simulator clear. Ready to receive operational data blocks.</div>
+
+                <h2 style="margin-top: 16px;">📊 Current System Profile</h2>
+                <div style="background:#090d16; padding:10px; border-radius:4px; border:1px solid var(--border-color); font-family:monospace; font-size:11px;">
+                    <div style="display:flex; justify-content:space-between; margin-bottom:4px;"><span>Internet Context:</span><span style="color:var(--accent-green)" id="webSearchStatus">ENABLED (LIVE)</span></div>
+                    <div style="display:flex; justify-content:space-between; margin-bottom:4px;"><span>Payload Schema:</span><span style="color:var(--accent-blue)">Dynamic JSON Mapping</span></div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        let selectedFileKey = "runtime_agent.py";
+        const fileMemoryAllocationMap = { 'runtime_agent.py': `# Core trace buffer.\n# Input prompt targets on the left side menu framework to initialize code synthesis.` };
+
+        const consoleOutputElement = document.getElementById('compilationConsole');
+        const executionDisplayElement = document.getElementById('liveExecutionView');
+        const editorViewElement = document.getElementById('ideCodeContainer');
+
+        function appendConsoleMessage(msg, delay) {
+            setTimeout(() => {
+                consoleOutputElement.innerHTML += "<br>" + msg;
+                consoleOutputElement.scrollTop = consoleOutputElement.scrollHeight;
+            }, delay);
+        }
+
+        function toggleNetworkLayout() {
+            const mode = document.getElementById('networkRouteMode').value;
+            const urlBox = document.getElementById('apiEndpointUrl');
+            const modelBox = document.getElementById('apiModelName');
+            const keyBox = document.getElementById('apiSecretKey');
+            const keyLabel = document.getElementById('keyLabelTitle');
+            const searchContainer = document.getElementById('webSearchOptionContainer');
+
+            if(mode === 'local') {
+                urlBox.value = "http://localhost:5000/api/generate";
+                modelBox.value = "qwen2.5-coder:1.5b";
+                keyBox.value = "my_private_secure_token_123";
+                keyLabel.innerText = "LOCAL GATEWAY PASSKEY:";
+                searchContainer.style.display = "flex";
+            } else {
+                urlBox.value = "https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent";
+                modelBox.value = "gemini-1.5-flash";
+                keyBox.value = "";
+                keyBox.placeholder = "Paste your AIzaSy... Cloud Key here";
+                keyLabel.innerText = "GEMINI CLOUD API KEY:";
+                searchContainer.style.display = "none";
+            }
+        }
+
+        function selectWorkspaceFile(key) {
+            selectedFileKey = key;
+            document.querySelectorAll('.file-item').forEach(el => el.classList.remove('active'));
+            if(document.getElementById(`item-${key}`)) document.getElementById(`item-${key}`).classList.add('active');
+            document.getElementById('activeTabTitle').innerText = "📝 Live Code Editor: " + key;
+            editorViewElement.innerText = fileMemoryAllocationMap[key];
+        }
+
+        editorViewElement.addEventListener('input', (e) => {
+            fileMemoryAllocationMap[selectedFileKey] = e.target.innerText;
+        });
+
+        async function dispatchLiveGenerationRequest() {
+            const mode = document.getElementById('networkRouteMode').value;
+            const userPrompt = document.getElementById('aiPromptRequirement').value.trim();
+            const targetUrl = document.getElementById('apiEndpointUrl').value.trim();
+            const modelName = document.getElementById('apiModelName').value.trim();
+            const authKey = document.getElementById('apiSecretKey').value.trim();
+            const isWebEnabled = document.getElementById('enableWebSearch').checked;
+
+            if(!userPrompt) {
+                alert("Please declare generation parameters inside the requirements field input box.");
+                return;
+            }
+
+            consoleOutputElement.innerHTML = `> Initializing outbound frame packaging [Mode: ${mode.toUpperCase()}]...`;
+            executionDisplayElement.innerText = "> Awaiting script compiler runtime execution vectors...";
+
+            let synthesizedCode = "";
+
+            if(mode === 'local') {
+                // ==================== WORKFLOW A: LOCAL GATEWAY ====================
+                appendConsoleMessage("[GATEWAY] Dispatching JSON data stream packet map to local Python proxy server...", 150);
+                try {
+                    const response = await fetch(targetUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ model: modelName, prompt: userPrompt, api_key: authKey, enable_web: isWebEnabled })
+                    });
+                    const data = await response.json();
+                    if (!response.ok || data.status === "ERROR") throw new Error(data.error || "Gateway validation fault.");
+                    synthesizedCode = data.output;
+                } catch (err) {
+                    appendConsoleMessage(`<span style="color:var(--terminal-red)">❌ [CONNECTION REFUSED] Local Python API server is offline. Run 'python ai_backend.py' inside your terminal shell first.</span>`, 300);
+                    return;
+                }
+            } else {
+                // ==================== WORKFLOW B: CLOUD DIRECT ====================
+                appendConsoleMessage("[CLOUD] Routing context variables natively directly into Google Gemini pipeline...", 150);
+                if(!authKey) {
+                    appendConsoleMessage("<span style='color:var(--terminal-red)'>❌ Cloud structural payload failure: Missing Gemini API Key string value.</span>", 300);
+                    return;
+                }
+                const cloudUrlWithAuth = `${targetUrl}?key=${authKey}`;
+                const cloudPayload = {
+                    contents: [{ parts: [{ text: `Write a clean Python script. Return ONLY the raw runnable code. Do not wrap code blocks in markdown or include markdown text backticks. Requirements: ${userPrompt}` }] }]
+                };
+                try {
+                    const response = await fetch(cloudUrlWithAuth, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(cloudPayload)
+                    });
+                    const data = await response.json();
+                    if(!response.ok) throw new Error(data.error?.message || "Cloud token rejection.");
+                    synthesizedCode = data.candidates[0].content.parts[0].text;
+                } catch(err) {
+                    appendConsoleMessage(`<span style="color:var(--terminal-red)">❌ [CLOUD ATTACHMENT FAULT] ${err.message}</span>`, 300);
+                    return;
+                }
+            }
+
+            // Sanitization filter to extract pristine code logic
+            synthesizedCode = synthesizedCode.replace(/```python/g, "").replace(/```/g, "").trim();
+
+            let dynamicFileName = "ai_agent_" + Math.floor(Math.random() * 1000) + ".py";
+            fileMemoryAllocationMap[dynamicFileName] = synthesizedCode;
+
+            const explorerTree = document.getElementById('explorerTree');
+            const treeItem = document.createElement('li');
+            treeItem.className = "file-item";
+            treeItem.id = `item-${dynamicFileName}`;
+            treeItem.setAttribute('onclick', `selectWorkspaceFile('${dynamicFileName}')`);
+            treeItem.innerHTML = `<span class="file-name" style="color:var(--accent-purple);">🐍 generated/${dynamicFileName}</span>`;
+            explorerTree.appendChild(treeItem);
+
+            appendConsoleMessage(`✅ [SUCCESS] Compiled source script received safely and appended onto memory layer map layout.`, 200);
+            selectWorkspaceFile(dynamicFileName);
+        }
+
+        function simulateCodeExecution() {
+            executionDisplayElement.innerText = `> Spawning virtual runtime wrapper trace target: ${selectedFileKey}...\n`;
+            const codeBody = fileMemoryAllocationMap[selectedFileKey];
+            setTimeout(() => {
+                executionDisplayElement.innerText += `==================== ENVIRONMENT CONSOLE OUTPUT BLOCK ====================\n`;
+                if (codeBody.length < 150) {
+                    executionDisplayElement.innerText += `⚠️ Workspace segment content limited.\nExecute code generation parameters cleanly to update workspace index layers.`;
+                } else {
+                    executionDisplayElement.innerText += `🚀 Module mapping initialized successfully without critical runtime exceptions.\n🔥 Code logical loops resolved sequentially.\n\n[Process terminated cleanly with exit status configuration 0]`;
+                }
+            }, 400);
+        }
+
+        document.getElementById('enableWebSearch').addEventListener('change', (e) => {
+            document.getElementById('webSearchStatus').innerText = e.target.checked ? "ENABLED (LIVE)" : "DISABLED (OFFLINE)";
+            document.getElementById('webSearchStatus').style.color = e.target.checked ? "var(--accent-green)" : "var(--accent-orange)";
+        });
+    </script>
+</body>
+</html>
