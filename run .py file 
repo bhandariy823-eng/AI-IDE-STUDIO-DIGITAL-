@@ -1,0 +1,15 @@
+HOW TO RUN THIS FILE
+
+1)Install Dependencies: Make sure you have Python installed, then install the required Python libraries via your terminal:
+
+pip install flask flask-cors requests
+
+2)Start Ollama: Ensure Ollama is running locally on your computer and that you have downloaded your target model by running:
+
+ollama run qwen2.5-coder:1.5b
+
+3)Launch the Backend: Run your script:
+
+python ai_backend.py
+
+4)Open the Frontend: Simply double-click your [index.html]file to open it in any web browser. Choose Local Python Gateway, write a prompt in the engineering requirements box, and hit Execute Code Generation!
